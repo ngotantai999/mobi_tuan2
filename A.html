@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Basics with Promise</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  button { margin: 5px 0; padding: 8px 12px; }
+  pre { background: #f4f4f4; padding: 10px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Basics with Promise - Demo</h1>
+
+<button onclick="demo1()">1. Promise trả về 'Hello Async' sau 2s</button><br />
+<button onclick="demo2()">2. Hàm trả về Promise resolve 10 sau 1s</button><br />
+<button onclick="demo3()">3. Hàm trả về Promise reject lỗi sau 1s</button><br />
+<button onclick="demo4()">4. Xử lý Promise trả số ngẫu nhiên (.then/.catch)</button><br />
+<button onclick="demo5()">5. Hàm simulateTask(time) trả về 'Task done'</button><br />
+<button onclick="demo6()">6. Promise.all() chạy 3 task song song</button><br />
+<button onclick="demo7()">7. Promise.race() trả kết quả đầu tiên</button><br />
+<button onclick="demo8()">8. Promise chain: bình phương, nhân đôi, cộng 5</button><br />
+<button onclick="demo9()">9. Promise đọc mảng và lọc số chẵn</button><br />
+<button onclick="demo10()">10. Sử dụng .finally() để log "Done"</button><br />
+
+<h2>Kết quả:</h2>
+<pre id="output"></pre>
+
+<script>
+  const output = document.getElementById("output");
+
+  // 1
+  function demo1() {
+    output.textContent = "Đang chờ 2 giây...";
+    new Promise(resolve => setTimeout(() => resolve("Hello Async"), 2000))
+      .then(msg => output.textContent = msg);
+  }
+
+  // 2
+  function getTen() {
+    return new Promise(resolve => setTimeout(() => resolve(10), 1000));
+  }
+  function demo2() {
+    output.textContent = "Đang chờ 1 giây...";
+    getTen().then(num => output.textContent = `Kết quả: ${num}`);
+  }
+
+  // 3
+  function getError() {
+    return new Promise((_, reject) => setTimeout(() => reject(new Error("Something went wrong")), 1000));
+  }
+  function demo3() {
+    output.textContent = "Đang chờ lỗi sau 1 giây...";
+    getError()
+      .catch(err => output.textContent = `Lỗi: ${err.message}`);
+  }
+
+  // 4
+  function getRandomNumber() {
+    return new Promise((resolve, reject) => {
+      const num = Math.random();
+      num < 0.8 ? resolve(num) : reject(new Error("Number too high"));
+    });
+  }
+  function demo4() {
+    output.textContent = "Lấy số ngẫu nhiên...";
+    getRandomNumber()
+      .then(num => output.textContent = `Random number: ${num}`)
+      .catch(err => output.textContent = `Lỗi: ${err.message}`);
+  }
+
+  // 5
+  function simulateTask(time) {
+    return new Promise(resolve => setTimeout(() => resolve("Task done"), time));
+  }
+  function demo5() {
+    output.textContent = "Đang chạy simulateTask(1500)...";
+    simulateTask(1500).then(msg => output.textContent = msg);
+  }
+
+  // 6
+  function demo6() {
+    output.textContent = "Chạy Promise.all 3 task...";
+    Promise.all([
+      simulateTask(1000),
+      simulateTask(2000),
+      simulateTask(1500)
+    ]).then(results => {
+      output.textContent = "Kết quả: " + results.join(", ");
+    });
+  }
+
+  // 7
+  function demo7() {
+    output.textContent = "Chạy Promise.race 3 task...";
+    Promise.race([
+      simulateTask(1000),
+      simulateTask(2000),
+      simulateTask(1500)
+    ]).then(result => {
+      output.textContent = "Task hoàn thành đầu tiên: " + result;
+    });
+  }
+
+  // 8
+  function demo8() {
+    output.textContent = "Bắt đầu Promise chain...";
+    Promise.resolve(2)
+      .then(n => n * n)    // 4
+      .then(n => n * 2)    // 8
+      .then(n => n + 5)    // 13
+      .then(result => output.textContent = `Kết quả: ${result}`);
+  }
+
+  // 9
+  function filterEven(arr) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        resolve(arr.filter(x => x % 2 === 0));
+      }, 1000);
+    });
+  }
+  function demo9() {
+    output.textContent = "Lọc số chẵn sau 1 giây...";
+    filterEven([1,2,3,4,5,6,7,8])
+      .then(evens => output.textContent = `Số chẵn: ${evens.join(", ")}`);
+  }
+
+  // 10
+  function demo10() {
+    output.textContent = "Chạy simulateTask và dùng finally...";
+    simulateTask(1000)
+      .then(msg => output.textContent = msg)
+      .catch(err => output.textContent = `Lỗi: ${err.message}`)
+      .finally(() => console.log("Done"));
+  }
+</script>
+
+</body>
+</html>
